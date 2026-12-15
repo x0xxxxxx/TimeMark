@@ -87,12 +87,41 @@ input[type=checkbox]{cursor:pointer;accent-color:#73d9ae;width:17px;height:17px;
 #notice.warn{color:var(--accent);background:#ffca6110}
 #totals{color:#ddd;line-height:1.85}
 @media(max-width:360px){.exports{padding:10px 9px;gap:5px}.exports button{font-size:12px}.head{gap:6px;padding-inline:12px}.pitch p{font-size:13px}}
+#lang{min-width:74px}
+:lang(en) .pitch h1{font-size:clamp(54px,5.55vw,84px);letter-spacing:-.045em;line-height:1.06}
+html[lang=en] .pitch p{font-size:17px;line-height:1.55;max-width:480px}
+html[lang=en] body.drag:after{content:"Drop a video or review file"}
+html[lang=en] .head{gap:8px}
+html[lang=en] .head small{font-size:12px}
+@media(max-width:760px){
+ .privacy{display:none}
+ html[lang=en] .pitch p{font-size:15px;max-width:350px}
+ html[lang=en] .actions button{padding:12px}
+}
+@media(max-width:620px){
+ html[lang=en] #tip:before{content:""}
+ html[lang=en] .pitch h1{font-size:clamp(39px,10vw,55px)}
+ html[lang=en] .pitch p{font-size:14px;max-width:330px}
+ html[lang=en] .actions{gap:9px}
+ html[lang=en] .actions button{padding:11px 12px;font-size:13px;gap:6px}
+ #helpBtn span{display:none}
+ #helpBtn{padding:7px 9px}
+ header>.row{gap:7px}
+ #lang{min-width:64px;padding:7px 9px}
+}
+@media(max-width:365px){
+ html[lang=en] .actions button{padding:10px 9px}
+ html[lang=en] .actions svg{display:none}
+ html[lang=en] .head{padding-inline:9px}
+ html[lang=en] .head h2{font-size:15px}
+ html[lang=en] .exports button{font-size:12px}
+}
 </style>
 <body>
 <main>
 <header>
 <button class="brand" id="homeBtn" aria-label="TimeMark 首页"><svg viewBox="0 0 30 34"><path fill="#ffca61" d="M2 6Q2 2 6 2H24Q28 2 28 6V30Q28 33 25 31L15 25 5 31Q2 33 2 30Z"/><path fill="#191713" d="M11 8 21 14 11 20Z"/></svg>TimeMark</button>
-<div class="row"><span class="privacy muted row"><i data-i="lock"></i>本地处理，视频不上传</span><button id="helpBtn" class="outline helpBtn"><i data-i="keys"></i>快捷键</button></div>
+<div class="row"><span class="privacy muted row"><i data-i="lock"></i>本地处理，视频不上传</span><button id="lang" class="outline helpBtn" lang="en">English</button><button id="helpBtn" aria-label="快捷键" title="快捷键" class="outline helpBtn"><i data-i="keys"></i><span>快捷键</span></button></div>
 </header>
 <input type="file" id="file" accept="video/*,.mkv,.mov,.m4v,.webm" hidden>
 <input type="file" id="reviewFile" accept=".json,.txt,application/json,text/plain" hidden>
@@ -102,7 +131,7 @@ input[type=checkbox]{cursor:pointer;accent-color:#73d9ae;width:17px;height:17px;
 <div class="tag">VIDEO REVIEW</div>
 <h1>看到哪，<br>就标到哪。</h1>
 <p>拖入本地视频，随手记下带时间的修改意见。<br>导出意见文件，剪辑师点时间码就能回看。</p>
-<div class="row actions"><button class="accent" id="open"><i data-i="folder"></i>选择视频</button><button id="demo" class="glass"><i data-i="play"></i>试用示例</button></div>
+<div class="row actions"><button class="accent" id="open"><i data-i="folder"></i>选择视频</button><button id="demo" class="glass"><i data-i="play"></i>播放示例</button></div>
 </div>
 </section>
 <section id="desk" hidden>
@@ -254,6 +283,118 @@ function draw(t){
 }
 const v=$('video'),ed=$('editor'),note=$('note');
 let url='',key='',demo=false,rows=[],duration=0,active=false,pos=0,origin=0,editing=null,resume=false,timer,frame,prevFrame=-1;
+// Capture only the original interface. Never translate user notes or filenames.
+const labels={
+ "TimeMark 首页": "TimeMark home",
+ "本地处理，视频不上传": "Your video stays on this device",
+ "快捷键": "Shortcuts",
+ "看到哪，": "See it.",
+ "就标到哪。": "Mark it.",
+ "拖入本地视频，随手记下带时间的修改意见。": "Drop in a video. Press M to leave a timed note.",
+ "导出意见文件，剪辑师点时间码就能回看。": "Send your editor a list they can click through.",
+ "选择视频": "Open video",
+ "播放示例": "Play demo",
+ "更换视频": "Change video",
+ "暮色山谷示例动画": "Dusk Valley demo animation",
+ "播放进度": "Playback position",
+ "播放 / 暂停": "Play / pause",
+ "后退 5 秒": "Back 5 seconds",
+ "前进 5 秒": "Forward 5 seconds",
+ "静音": "Mute",
+ "标记": "Mark",
+ "审片意见": "Review notes",
+ "只看待办": "Open only",
+ "添加意见": "Add note",
+ "修改意见": "Review note",
+ "这里需要改什么？": "What should change here?",
+ "取消": "Cancel",
+ "保存 ↵": "Save ↵",
+ "先打开同版视频，再选择意见文件": "Open the same cut, then choose a review file",
+ "导出给剪辑师的 .timemark.json 文件": "Save a .timemark.json file for your editor",
+ "导入意见": "Import notes",
+ "导出意见文件": "Export review",
+ "复制全部": "Copy all",
+ "导出 TXT": "Export TXT",
+ "保存意见": "Save note",
+ "推荐 MP4（H.264 + AAC），其他格式取决于浏览器": "MP4 (H.264 + AAC) recommended. Other formats depend on your browser.",
+ "导入审片意见": "Import review notes",
+ "关闭": "Close",
+ "意见对应的视频": "Video in the review",
+ "当前视频": "Current video",
+ "用文件中的完成状态更新相同意见": "Update matching notes with the file’s completion status",
+ "我已确认两份视频的时间轴一致": "I checked that both cuts use the same timeline",
+ "确认导入": "Import",
+ "暂停并添加意见": "Pause and add a note",
+ "保存并恢复原播放状态": "Save and resume if playing",
+ "意见换行": "New line in a note",
+ "后退 / 前进 5 秒": "Seek back / forward 5s",
+ "取消编辑": "Cancel editing",
+ "审片人点「导出意见文件」，把下载的 .timemark.json 文件发给剪辑师。文件不含视频。": "Choose “Export review” and send the .timemark.json file to your editor. It contains no video.",
+ "剪辑师先打开同版视频，再点「导入意见」。点击时间码回看，勾选已修改的意见。完成后可再次导出，发回进度。": "Open the same cut and choose “Import notes”. Click timestamps to revisit shots, check off edits and export again to share progress."
+};
+const staticUI=[];
+const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT);
+function rememberText(node){
+ const zh=node.nodeValue, en=labels[zh.trim()];
+ if(en)staticUI.push(()=>node.nodeValue=english?zh.replace(zh.trim(),en):zh)
+}
+while(walker.nextNode())rememberText(walker.currentNode);
+for(const modal of document.querySelectorAll('dialog')){
+ const text=document.createTreeWalker(modal,NodeFilter.SHOW_TEXT);
+ while(text.nextNode())rememberText(text.currentNode)
+}
+for(const el of document.querySelectorAll('[aria-label],[placeholder],[title]')){
+ for(const attr of ['aria-label','placeholder','title']){
+  const zh=el.getAttribute(attr);
+  if(zh&&labels[zh])staticUI.push(()=>el.setAttribute(attr,english?labels[zh]:zh))
+ }
+}
+const params=new URL(location.href).searchParams;
+function preferredLanguage(){
+ const hint=params.get('lang')?.toLowerCase().split('-')[0];
+ if(hint==='zh'||hint==='en')return hint;
+ try{const pref=localStorage.getItem('timemark:language');if(pref==='zh'||pref==='en')return pref}catch{}
+ return /^zh/i.test(navigator.language)?'zh':'en'
+}
+let english=preferredLanguage()==='en';
+const tr=(zh,en)=>english?en:zh;
+const demoName=()=>tr('暮色山谷 · 示例动画','Dusk Valley · Demo');
+const reviewHint=()=>demo?tr('示例意见仅在本次体验中保留','Demo notes last only for this session.'):tr('按文件名、大小和修改时间在本机匹配记录','Notes match by filename, size and modification date.');
+let saveState='';
+const storageLabels={demo:['示例模式','Demo'],saved:['已存本机','Saved locally'],restored:['已恢复','Restored'],failed:['请导出备份','Export a backup']};
+function setState(value){
+ saveState=value;
+ $('state').textContent=value?tr(...storageLabels[value]):''
+}
+function localize(){
+ document.documentElement.lang=english?'en':'zh-CN';
+ document.title=tr('TimeMark · 视频审片','TimeMark · Video review');
+ document.querySelector('meta[name=description]').content=tr('用时间码记录和分享审片意见，无需上传视频。','Review local videos and share timestamped notes without uploading footage.');
+ staticUI.forEach(apply=>apply());
+ $('lang').textContent=tr('English','中文');
+ $('lang').lang=english?'zh-CN':'en';
+ $('lang').title=tr('Switch to English','Switch to Chinese');
+ $('toast').hidden=true;
+ if($('desk').hidden){$('tip').textContent=tr('推荐 MP4（H.264 + AAC），其他格式取决于浏览器','MP4 (H.264 + AAC) recommended. Other formats depend on your browser.');return}
+ if(demo)$('filename').title=$('filename').textContent=demoName();
+ $('tip').textContent=reviewHint();
+ $('toggle').title=active?tr('暂停','Pause'):tr('播放','Play');
+ $('sound').title=v.muted?tr('取消静音','Unmute'):tr('静音','Mute');
+ setState(saveState);
+ if(editing)$('editLabel').textContent=rows.includes(editing)?tr('编辑意见','Edit note'):tr('添加意见','Add note');
+ render();
+ if(editing)note.focus({preventScroll:true})
+}
+$('lang').onclick=()=>{
+ english=!english;
+ const lang=english?'en':'zh';
+ try{localStorage.setItem('timemark:language',lang)}catch{}
+ if(location.protocol.startsWith('http')){
+  const url=new URL(location.href);url.searchParams.set('lang',lang);
+  try{history.replaceState(null,'',url)}catch{}
+ }
+ localize()
+};
 const clock=t=>{
  let n=Math.round(1000*t),s=Math.floor(n/1000);
  return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')+'.'+String(n%1000).padStart(3,'0')
@@ -272,16 +413,16 @@ function tick(){
 }
 function status(on){
  active=on;cancelAnimationFrame(frame);
- $('toggle').innerHTML=icon(on?'pause':'play');$('toggle').title=on?'暂停':'播放';
+ $('toggle').innerHTML=icon(on?'pause':'play');$('toggle').title=on?tr('暂停','Pause'):tr('播放','Play');
  if(on)tick();else refresh()
 }
 function pause(){pos=current();if(!demo)v.pause();status(false)}
 function play(){
  if(!duration)return;
- if(!ed.hidden){toast('请先保存或取消当前意见');note.focus();return}
+ if(!ed.hidden){toast(tr('请先保存或取消当前意见','Save or cancel the current note first.'));note.focus();return}
  if(current()>=duration)jump(0);
  if(demo){origin=performance.now()-pos*1000;status(true)}
- else v.play().catch(e=>{if(e.name!=='AbortError')toast('播放失败，请换一个浏览器支持的视频')})
+ else v.play().catch(e=>{if(e.name!=='AbortError')toast(tr('播放失败，请换一个浏览器支持的视频','Playback failed. Choose a video your browser supports.'))})
 }
 function toggle(){if(demo?active:!v.paused)pause();else play()}
 function jump(t,fromEdit=false){
@@ -306,7 +447,7 @@ v.onloadedmetadata=()=>{
  $('desk').classList.toggle('portrait',v.videoHeight>v.videoWidth);ready(v.duration);render();
  if(waitingFile){const file=waitingFile;waitingFile=null;importReview(file)}
 };
-function fail(){home();toast('当前浏览器无法播放，请尝试 MP4（H.264 + AAC）')}
+function fail(){home();toast(tr('当前浏览器无法播放，请尝试 MP4（H.264 + AAC）','Cannot play this video. Try MP4 with H.264 and AAC.'))}
 v.onerror=()=>{if(!demo&&url&&v.error)fail()};
 let session=0, fingerprint=Promise.resolve(null), movie=null, pendingOnly=false, waitingFile=null;
 function reset(){
@@ -317,29 +458,29 @@ function reset(){
  key='';demo=false;pos=0;duration=0;prevFrame=-1;rows=[];
  $('desk').classList.remove('portrait')
 }
-function leave(){return (ed.hidden||!note.value.trim()||confirm('要放弃正在编辑的内容吗？'))&&(!key||!rows.length||$('state').textContent!=='请导出备份'||confirm('本地保存失败，离开会丢失记录。仍要离开吗？'))}
+function leave(){return (ed.hidden||!note.value.trim()||confirm(tr('要放弃正在编辑的内容吗？','Discard your unsaved changes?')))&&(!key||!rows.length||saveState!=='failed'||confirm(tr('本地保存失败，离开会丢失记录。仍要离开吗？','Notes could not be saved locally. Leave and lose these changes?')))}
 function home(){
  if(!leave())return;
- reset();$('home').hidden=false;$('desk').hidden=true;$('tip').textContent='推荐 MP4（H.264 + AAC），其他格式取决于浏览器'
+ reset();$('home').hidden=false;$('desk').hidden=true;$('tip').textContent=tr('推荐 MP4（H.264 + AAC），其他格式取决于浏览器','MP4 (H.264 + AAC) recommended. Other formats depend on your browser.')
 }
 function load(file,review=null){
  if(!leave())return;
  reset();demo=!file;movie=file;waitingFile=review;
  fingerprint=file?sampleHash(file):Promise.resolve('demo-v1');
  $('home').hidden=true;$('desk').hidden=false;
- $('filename').textContent=demo?'暮色山谷 · 示例动画':file.name;
+ $('filename').textContent=demo?demoName():file.name;
  $('filename').title=$('filename').textContent;
- $('tip').textContent=demo?'示例意见仅在本次体验中保留':'按文件名、大小和修改时间在本机匹配记录';
- $('scene').hidden=!demo;v.hidden=demo;$('sound').title=v.muted?'取消静音':'静音';$('sound').hidden=demo;
+ $('tip').textContent=reviewHint();
+ $('scene').hidden=!demo;v.hidden=demo;$('sound').title=v.muted?tr('取消静音','Unmute'):tr('静音','Mute');$('sound').hidden=demo;
  $('sound').innerHTML=icon(v.muted?'mute':'audio');$('mark').disabled=false;
- $('state').textContent=demo?'示例模式':'';
+ setState(demo?'demo':'');
  if(demo){ready(20);play()}
  else{
  key='timemark:v1:'+JSON.stringify([file.name,file.size,file.lastModified]);
  try{let stored=JSON.parse(localStorage.getItem(key)||'[]');
  if(Array.isArray(stored))rows=stored.filter(r=>r&&Number.isFinite(r.t)&&typeof r.text==='string');
- if(rows.length)$('state').textContent='已恢复'
- }catch{$('state').textContent='请导出备份'}
+ if(rows.length)setState('restored')
+ }catch{setState('failed')}
  ready(0);url=URL.createObjectURL(file);v.src=url
  }
  render()
@@ -347,8 +488,8 @@ function load(file,review=null){
 function persist(){
  if(!key)return;
  try{if(rows.length)localStorage.setItem(key,JSON.stringify(rows));else localStorage.removeItem(key);
- $('state').textContent='已存本机'}
- catch{$('state').textContent='请导出备份';toast('浏览器无法保存记录，请导出意见文件备份')}
+ setState('saved')}
+ catch{setState('failed');toast(tr('浏览器无法保存记录，请导出意见文件备份','Could not save locally. Export your review as a backup.'))}
 }
 function btn(title,html,fn,style=''){
  let b=document.createElement('button');b.type='button';b.title=title;b.setAttribute('aria-label',title);b.innerHTML=html;b.onclick=fn;b.className=style;return b
@@ -358,30 +499,32 @@ function render(focusRow){
  const finished=rows.filter(r=>r.done).length;
  if(!rows.length)pendingOnly=false;
  $('progress').hidden=!rows.length;
- $('completed').textContent='已完成 '+finished+' / '+rows.length;
+ $('completed').textContent=tr('已完成 ','Done ')+finished+' / '+rows.length;
  $('pending').setAttribute('aria-pressed',String(pendingOnly));
- $('pending').textContent=pendingOnly?'查看全部':'只看待办';
+ $('pending').textContent=pendingOnly?tr('查看全部','Show all'):tr('只看待办','Open only');
  $('exportReview').disabled=!duration||!rows.length||!ed.hidden;
  $('importReview').disabled=!duration||!ed.hidden;
  const list=$('list'),dots=$('dots');list.replaceChildren();dots.replaceChildren();
  $('count').textContent=rows.length;$('copy').disabled=$('save').disabled=!rows.length;
- if(!rows.length)list.innerHTML='<div class="empty">'+icon('pin')+'<strong>还没有意见</strong><span>点击「标记」或按 <kbd>M</kbd> 记录意见</span></div>';
- if(pendingOnly&&finished===rows.length)list.innerHTML='<div class="empty"><strong>全部修改已完成</strong><span>点「查看全部」可以复核</span></div>';
+ if(!rows.length&&english)list.innerHTML='<div class="empty">'+icon('pin')+'<strong>No notes yet</strong><span>Click Mark or press <kbd>M</kbd> to add a note</span></div>';
+ else if(!rows.length)list.innerHTML='<div class="empty">'+icon('pin')+'<strong>还没有意见</strong><span>点击「标记」或按 <kbd>M</kbd> 记录意见</span></div>';
+ if(pendingOnly&&finished===rows.length&&english)list.innerHTML='<div class="empty"><strong>All edits complete</strong><span>Choose Show all to review them</span></div>';
+ else if(pendingOnly&&finished===rows.length)list.innerHTML='<div class="empty"><strong>全部修改已完成</strong><span>点「查看全部」可以复核</span></div>';
  for(const r of rows){
  if(pendingOnly&&r.done)continue;
  let item=document.createElement('div'),line=document.createElement('div'),p=document.createElement('p');
  item.className='item';line.className='row';p.textContent=r.text;
- const goto=()=>{if(!ed.hidden){note.focus();toast('请先保存或取消当前意见');return}pause();jump(r.t)};
+ const goto=()=>{if(!ed.hidden){note.focus();toast(tr('请先保存或取消当前意见','Save or cancel the current note first.'));return}pause();jump(r.t)};
  let label=clock(r.t);
  const tick=document.createElement('input');
- tick.type='checkbox';tick.checked=!!r.done;tick.title=r.done?'改回待办':'标为已完成';
+ tick.type='checkbox';tick.checked=!!r.done;tick.title=r.done?tr('改回待办','Reopen'):tr('标为已完成','Mark as done');
  tick.setAttribute('aria-label',tick.title+' '+label);
  tick.onchange=()=>{r.done=tick.checked;persist();render();if(!pendingOnly)list.querySelectorAll('input')[rows.indexOf(r)]?.focus({preventScroll:true})};
  if(r.done)item.classList.add('done');
  line.append(tick);
- line.append(btn('跳至 '+label,label,goto,'stamp'),btn('编辑',icon('pencil'),()=>edit(r)),btn('删除',icon('trash'),()=>{
- if(!ed.hidden){toast('请先保存或取消当前意见');note.focus();return}
- if(confirm('删除 '+label+' 的意见？')){rows.splice(rows.indexOf(r),1);persist();render()}
+ line.append(btn(tr('跳至 ','Jump to ')+label,label,goto,'stamp'),btn(tr('编辑','Edit'),icon('pencil'),()=>edit(r)),btn(tr('删除','Delete'),icon('trash'),()=>{
+ if(!ed.hidden){toast(tr('请先保存或取消当前意见','Save or cancel the current note first.'));note.focus();return}
+ if(confirm(tr('删除 '+label+' 的意见？','Delete the note at '+label+'?'))){rows.splice(rows.indexOf(r),1);persist();render()}
  }));
  item.append(line,p);list.append(item);
  if(duration){let dot=btn(label+' '+r.text,'',goto);if(r.done)dot.classList.add('done');dot.style.left=Math.min(100,100*r.t/duration)+'%';dots.append(dot)}
@@ -390,17 +533,17 @@ function render(focusRow){
 }
 function edit(r=null){
  if(!duration)return;
- if(!ed.hidden){toast('请先保存或取消当前意见');note.focus();return}
+ if(!ed.hidden){toast(tr('请先保存或取消当前意见','Save or cancel the current note first.'));note.focus();return}
  resume=demo?active:!v.paused;pause();editing=r||{t:current(),text:''};
  if(r)jump(r.t,true);
- $('stamp').textContent=clock(editing.t);$('editLabel').textContent=r?'编辑意见':'添加意见';
+ $('stamp').textContent=clock(editing.t);$('editLabel').textContent=r?tr('编辑意见','Edit note'):tr('添加意见','Add note');
  ed.hidden=false;$('exportReview').disabled=$('importReview').disabled=true;$('mark').disabled=$('seek').disabled=$('toggle').disabled=$('skipBack').disabled=$('skipForward').disabled=true;note.value=editing.text;note.focus({preventScroll:true});ed.scrollIntoView({block:"nearest"})
 }
 function finish(){ed.hidden=true;$('exportReview').disabled=!rows.length;$('importReview').disabled=false;note.value='';editing=null;$('mark').disabled=$('seek').disabled=$('toggle').disabled=$('skipBack').disabled=$('skipForward').disabled=!duration;if(resume)play();resume=false;if(matchMedia("(max-width:950px)").matches)$("screen").scrollIntoView({block:"nearest"})}
 ed.onsubmit=e=>{
  e.preventDefault();if(!editing)return;
- if(!rows.includes(editing)&&rows.length>=5000){toast('当前清单已达 5000 条上限，请先导出备份');return}
- if(!note.value.trim()){toast('写一句修改意见再保存');note.focus();return}
+ if(!rows.includes(editing)&&rows.length>=5000){toast(tr('当前清单已达 5000 条上限，请先导出备份','This list has reached 5,000 notes. Export a backup first.'));return}
+ if(!note.value.trim()){toast(tr('写一句修改意见再保存','Write a note before saving.'));note.focus();return}
  editing.text=note.value.trim();if(!rows.includes(editing))rows.push(editing);
  rows.sort((a,b)=>a.t-b.t);persist();render(editing);finish()
 };
@@ -408,20 +551,20 @@ note.onkeydown=e=>{
  if(e.isComposing||e.keyCode===229)return;
  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ed.requestSubmit()}
 };
-function report(){return $('filename').textContent+' · 审片意见\n\n'+rows.map(r=>'['+clock(r.t)+'] '+(r.done?'[已完成] ':'')+r.text).join('\n')}
+function report(){return $('filename').textContent+tr(' · 审片意见\n\n',' · Review notes\n\n')+rows.map(r=>'['+clock(r.t)+'] '+(r.done?tr('[已完成] ','[Done] '):'')+r.text).join('\n')}
 $('copy').onclick=async()=>{
  const value=report();
  try{await navigator.clipboard.writeText(value)}
  catch{
  let area=document.createElement('textarea');area.value=value;document.body.append(area);area.select();
  let success=false;try{success=document.execCommand('copy')}catch{}area.remove();
- if(!success){toast('复制失败，请使用导出 TXT');return}
+ if(!success){toast(tr('复制失败，请使用导出 TXT','Copy failed. Use Export TXT instead.'));return}
  }
- toast('已复制 '+rows.length+' 条意见')
+ toast(tr('已复制 '+rows.length+' 条意见',rows.length===1?'Copied 1 note':'Copied '+rows.length+' notes'))
 };
 $('save').onclick=()=>{
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',report()],{type:'text/plain;charset=utf-8'}));
- a.download=$('filename').textContent.replace(/\.[^.]+$/,'')+'-审片意见.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ a.download=$('filename').textContent.replace(/\.[^.]+$/,'')+tr('-审片意见.txt','-review-notes.txt');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 };
 // Review exchange. Only small samples of the media are read to identify a cut.
 async function sampleHash(file){
@@ -435,7 +578,7 @@ async function sampleHash(file){
 }
 const ms=t=>Math.round(t*1000);
 const merge=$('merge');
-const tooBig='意见文件过大，请分批导入（最多 5000 条、16 MB）';
+const tooBig=()=>tr('意见文件过大，请分批导入（最多 5000 条、16 MB）','Import up to 5,000 notes and 16 MB at a time.');
 $('pending').onclick=()=>{pendingOnly=!pendingOnly;render()};
 $('exportReview').onclick=async()=>{
  if(!duration||!rows.length||!ed.hidden)return;
@@ -445,48 +588,48 @@ $('exportReview').onclick=async()=>{
  const notes=rows.map(r=>({ms:ms(r.t),text:r.text,done:!!r.done}));
  const data={format:'TimeMark',version:1,video,notes};
  const body=new Blob([JSON.stringify(data)],{type:'application/json'});
- if(body.size>16*1024*1024||notes.length>5000){toast('意见超出文件上限，请先导出意见文件备份');return}
+ if(body.size>16*1024*1024||notes.length>5000){toast(tr('意见超出文件上限，请先导出 TXT 备份','Review too large. Export a TXT backup first.'));return}
  const a=document.createElement('a');
  a.download=video.name.replace(/\.[^.]+$/,'')+'.timemark.json';
  a.href=URL.createObjectURL(body);a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
- toast('请将 .timemark.json 文件发给对方，文件不含视频')
+ toast(tr('请将 .timemark.json 文件发给对方，文件不含视频','Share the .timemark.json file. It contains no video.'))
 };
 function parseText(raw){
  const lines=raw.replace(/\r\n?/g,'\n').trim().split('\n');
  const notes=[];
- const header=lines[0].match(/^(.+) · 审片意见$/);
+ const header=lines[0].match(/^(.+) · (?:审片意见|Review notes)$/);
  if(header)lines.shift();
  for(const line of lines){
   const m=line.match(/^\[(\d{2,}):([0-5]\d):([0-5]\d)\.(\d{3})\]\s*(.*)$/);
   if(m){
-   if(notes.length>=5000)throw Error(tooBig);
+   if(notes.length>=5000)throw Error(tooBig());
    notes.push({ms:((+m[1]*60 + +m[2])*60 + +m[3])*1000 + +m[4],
-    text:m[5].replace(/^\[已完成\] /,''),done:m[5].startsWith('[已完成] ')})
+    text:m[5].replace(/^\[(?:已完成|Done)\] /,''),done:/^\[(?:已完成|Done)\] /.test(m[5])})
   }else if(notes.length){
    const last=notes[notes.length-1];last.text+='\n'+line;
-   if(last.text.length>5000)throw Error('单条意见过长，请检查 TXT 时间码')
-  }else if(line.trim())throw Error('请使用 TimeMark 导出的 TXT 或意见文件')
+   if(last.text.length>5000)throw Error(tr('单条意见过长，请检查 TXT 时间码','A note is too long. Check the timestamps in the TXT file.'))
+  }else if(line.trim())throw Error(tr('请使用 TimeMark 导出的 TXT 或意见文件','Choose a TXT or review file exported by TimeMark.'))
  }
- return {video:{name:header?.[1]||'TXT 意见清单'},notes,legacy:true}
+ return {video:{name:header?.[1]||tr('TXT 意见清单','TXT review notes')},notes,legacy:true}
 }
 function readReview(raw){
  const data=raw.replace(/^\uFEFF/,'').trim();
  let obj;
  if(data.startsWith('{')){
-  try{obj=JSON.parse(data)}catch{throw Error('文件内容不完整，请重新导出')}
-  if(obj?.format!=='TimeMark'||obj.version!==1)throw Error('无法识别意见文件或版本')
+  try{obj=JSON.parse(data)}catch{throw Error(tr('文件内容不完整，请重新导出','Invalid JSON. Export the file again.'))}
+  if(obj?.format!=='TimeMark'||obj.version!==1)throw Error(tr('无法识别意见文件或版本','Unknown review format or version.'))
   const v=obj.video;
   if(!v||typeof v.name!=='string'||!v.name.trim()||v.name.length>1024||
     !Number.isSafeInteger(v.durationMs)||v.durationMs<=0||!Number.isSafeInteger(v.size)||v.size<0||
-    !(v.sample===null||v.sample==='demo-v1'||/^[a-f0-9]{64}$/.test(v.sample)))throw Error('意见文件缺少有效的视频信息')
+    !(v.sample===null||v.sample==='demo-v1'||/^[a-f0-9]{64}$/.test(v.sample)))throw Error(tr('意见文件缺少有效的视频信息','Missing or invalid video information.'))
  }else obj=parseText(data);
- if(!Array.isArray(obj.notes)||!obj.notes.length)throw Error('没有可导入的意见');
- if(obj.notes.length>5000)throw Error(tooBig);
+ if(!Array.isArray(obj.notes)||!obj.notes.length)throw Error(tr('没有可导入的意见','No notes to import.'));
+ if(obj.notes.length>5000)throw Error(tooBig());
  for(const n of obj.notes){
   if(!n||!Number.isSafeInteger(n.ms)||n.ms<0||typeof n.text!=='string'||!n.text.trim()||n.text.length>5000||typeof n.done!=='boolean')
-   throw Error('意见或时间码无效，未导入任何内容');
-  if(n.ms>ms(duration))throw Error('有时间码超出当前片长，请换回同一版视频')
+   throw Error(tr('意见或时间码无效，未导入任何内容','Invalid note or timestamp. Nothing was imported.'));
+  if(n.ms>ms(duration))throw Error(tr('有时间码超出当前片长，请换回同一版视频','A timestamp is past the end. Open the same cut.'))
  }
  return obj
 }
@@ -500,10 +643,10 @@ $('importReview').onclick=()=>{pause();$('reviewFile').value='';$('reviewFile').
 $('reviewFile').onchange=e=>{const file=e.target.files[0];e.target.value="";if(file)importReview(file)};
 let requestId=0;
 async function importReview(file){
- if(!duration){toast('请先打开对应的视频，再导入意见文件');return}
- if(!ed.hidden){toast('请先保存或取消当前意见');note.focus();return}
+ if(!duration){toast(tr('请先打开对应的视频，再导入意见文件','Open the matching video before importing notes.'));return}
+ if(!ed.hidden){toast(tr('请先保存或取消当前意见','Save or cancel the current note first.'));note.focus();return}
  if(merge.open)return;
- if(file.size>16*1024*1024){toast(tooBig);return}
+ if(file.size>16*1024*1024){toast(tooBig());return}
  pause();
  const id=session, request=++requestId;
  try{
@@ -522,15 +665,15 @@ async function importReview(file){
    if(!match)added.push({t:n.ms/1000,text:n.text.trim(),done:n.done});
    else if(Boolean(match.done)!==n.done)changes.push([match,n.done])
   }
-  if(!added.length&&!changes.length){toast('这些意见已在清单中，无需重复导入');return}
-  if(added.length+rows.length>5000){toast(tooBig);return}
+  if(!added.length&&!changes.length){toast(tr('这些意见已在清单中，无需重复导入','All these notes are already in your list.'));return}
+  if(added.length+rows.length>5000){toast(tooBig());return}
   const verified=!legacy&&hash&&hash===video.sample&&video.size===(movie?.size??0)&&Math.abs(video.durationMs-ms(duration))<100;
-  $('sourceName').textContent=video.name+(legacy?'':' · '+clock(video.durationMs/1000));
+  $('sourceName').textContent=(video.sample==='demo-v1'?demoName():video.name)+(legacy?'':' · '+clock(video.durationMs/1000));
   $('targetName').textContent=$('filename').textContent+' · '+clock(duration);
-  $('notice').textContent=verified?'视频采样和时长匹配。':legacy?'TXT 无法核对视频内容，请检查版本。':
-   !hash||!video.sample?'无法核对视频内容，请检查版本。':'视频采样、大小或时长不同，标记可能错位。';
+  $('notice').textContent=verified?tr('视频采样和时长匹配。','Video samples and duration match.'):legacy?tr('TXT 无法核对视频内容，请检查版本。','TXT files cannot verify the video. Check the cut.'):
+   !hash||!video.sample?tr('无法核对视频内容，请检查版本。','Unable to verify the video. Check the cut.'):tr('视频采样、大小或时长不同，标记可能错位。','Video samples, size or duration differ. Notes may be out of sync.');
   $('notice').className=verified?'':'warn';
-  $('totals').textContent='新增 '+added.length+' 条，重复 '+(notes.length-added.length)+' 条。保留已有意见。'+
+  $('totals').textContent=english?'New notes: '+added.length+' · Duplicates: '+(notes.length-added.length)+'. Existing notes will be kept.'+(changes.length?' Completion status differs for '+changes.length+'. Local status is kept by default.':''):'新增 '+added.length+' 条，重复 '+(notes.length-added.length)+' 条。保留已有意见。'+
    (changes.length?'其中 '+changes.length+' 条完成状态不同，默认沿用本机状态。':'');
   $('verifyLine').hidden=!!verified;$('verify').checked=false;
   $('syncLine').hidden=!changes.length;$('sync').checked=false;
@@ -541,10 +684,10 @@ async function importReview(file){
    if(sync)for(const [r,done] of changes)r.done=done;
    rows.push(...added);rows.sort((a,b)=>a.t-b.t);
    pendingOnly=false;merge.close();persist();render(added[0]);
-   if($('state').textContent!=='请导出备份')toast('新增 '+added.length+' 条意见'+(sync?'，更新 '+changes.length+' 条状态':''))
+   if(saveState!=='failed')toast(tr('新增 '+added.length+' 条意见'+(sync?'，更新 '+changes.length+' 条状态':''),'Notes added: '+added.length+(sync?' · Status updates: '+changes.length:'')))
   };
   merge.showModal()
- }catch(e){if(id===session&&request===requestId)toast(e.message||'导入失败，请检查意见文件')}
+ }catch(e){if(id===session&&request===requestId)toast(e.message||tr('导入失败，请检查意见文件','Import failed. Check the review file.'))}
 }
 
 $('open').onclick=$('change').onclick=()=>{$('file').value='';$('file').click()};
@@ -554,7 +697,7 @@ $('toggle').onclick=$('screen').onclick=toggle;
 $('seek').oninput=e=>jump(+e.target.value);
 $('skipBack').onclick=()=>jump(current()-5);$('skipForward').onclick=()=>jump(current()+5);
 $('mark').onclick=()=>edit();$('cancel').onclick=finish;
-$('sound').onclick=()=>{v.muted=!v.muted;$('sound').innerHTML=icon(v.muted?'mute':'audio');$('sound').title=v.muted?'取消静音':'静音'};
+$('sound').onclick=()=>{v.muted=!v.muted;$('sound').innerHTML=icon(v.muted?'mute':'audio');$('sound').title=v.muted?tr('取消静音','Unmute'):tr('静音','Mute')};
 $('helpBtn').onclick=()=>{$('help').showModal()};$('close').onclick=()=>$('help').close();
 document.addEventListener('keydown',e=>{
  if(e.isComposing||e.keyCode===229||e.metaKey||e.ctrlKey||e.altKey||$('help').open||$('merge').open||!duration)return;
@@ -574,6 +717,7 @@ document.addEventListener('drop',e=>{
  const video=files.find(f=>f!==review&&!/\.(json|txt)$/i.test(f.name));
  if(video)load(video,review);else if(review)importReview(review)
 });
-window.addEventListener('beforeunload',e=>{if((!ed.hidden&&note.value.trim())||(rows.length&&$('state').textContent==='请导出备份')){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if((!ed.hidden&&note.value.trim())||(rows.length&&saveState==='failed')){e.preventDefault();e.returnValue=''}});
+localize();
 </script>
 </body></html>

@@ -1,6 +1,8 @@
 # TimeMark · 看到哪，就标到哪
 
-**[在线试用](https://x0xxxxxx.github.io/TimeMark/) · [下载单文件版](https://github.com/x0xxxxxx/TimeMark/releases/download/v0.2.0/TimeMark.html) · [English](English.md) · [反馈问题](https://github.com/x0xxxxxx/TimeMark/issues)**
+**[打开中文版](https://x0xxxxxx.github.io/TimeMark/?lang=zh) · [Open in English](https://x0xxxxxx.github.io/TimeMark/?lang=en) · [下载单文件版](https://github.com/x0xxxxxx/TimeMark/releases/download/v1.0.0/TimeMark.html) · [English guide](English.md) · [反馈问题](https://github.com/x0xxxxxx/TimeMark/issues)**
+
+Review videos in your browser. Press **M** to add a timestamped note, then send a small file back to your editor. The video stays on your device.
 
 “飞鸟经过时，加一点振翅的声音。”如果画面里有好几群鸟，剪辑师怎么知道你指的是哪一处？
 
@@ -19,11 +21,13 @@
 
 ## 第一次使用
 
+[通用链接](https://x0xxxxxx.github.io/TimeMark/) 首次打开时会根据浏览器语言显示中文或英文。右上角可以随时切换，播放位置和正在填写的意见都会保留。给海外客户发 [英文链接](https://x0xxxxxx.github.io/TimeMark/?lang=en) 即可，双方可以用不同语言的界面处理同一份意见，意见原文保持不变。
+
 ### 1. 选一条视频
 
-打开 [TimeMark](https://x0xxxxxx.github.io/TimeMark/)，把视频拖到页面里，或点 **选择视频**。手边没有素材？点 **试用示例**，用一段 20 秒的动画走完流程。
+打开 [TimeMark](https://x0xxxxxx.github.io/TimeMark/)，把视频拖到页面里，或点 **选择视频**。手边没有素材？点 **播放示例**，用一段 20 秒的动画走完流程。
 
-![首页提供选择视频和试用示例两个入口](start.jpg)
+![首页提供选择视频和播放示例两个入口](start.jpg)
 
 ### 2. 看到要改的地方就按 M
 
@@ -37,7 +41,7 @@
 
 可以把下面这段话和初剪视频一起发给客户。
 
-> 请在浏览器打开 https://x0xxxxxx.github.io/TimeMark/ ，点「选择视频」打开我发的初剪。看到需要调整的地方，点「标记」写意见，再点「保存」。看完点「导出意见文件」，把下载的 .timemark.json 文件发回给我就好，不用再传视频。
+> 请在浏览器打开 https://x0xxxxxx.github.io/TimeMark/?lang=zh ，点「选择视频」打开我发的初剪。看到需要调整的地方，点「标记」写意见，再点「保存」。看完点「导出意见文件」，把下载的 .timemark.json 文件发回给我就好，不用再传视频。
 
 ### 4. 剪辑师导入后逐条修改
 
@@ -77,7 +81,7 @@
 
 ## 视频和意见存在哪里？
 
-- **视频留在你的设备上。** 页面直接读取你选择的文件，无需账号。想离线使用，下载 [TimeMark.html](https://github.com/x0xxxxxx/TimeMark/releases/download/v0.2.0/TimeMark.html) 后用浏览器打开即可。这个文件包含播放器界面和示例动画。
+- **视频留在你的设备上。** 页面直接读取你选择的文件，无需账号。想离线使用，下载 [TimeMark.html](https://github.com/x0xxxxxx/TimeMark/releases/download/v1.0.0/TimeMark.html) 后用浏览器打开即可。这个文件包含播放器界面和示例动画。
 - **意见保存在当前浏览器。** 再次用同一浏览器、同一页面打开同一视频时，TimeMark 会按文件名、大小和修改时间寻找记录。换浏览器、移动离线页面、清除站点数据或使用隐私窗口，都可能导致记录无法恢复。示例模式不保存记录。
 - **需要分享时请复制或导出。** 发网页链接不会带上视频和意见。导出的文字包含文件名，分享前请留意。重要意见请及时备份。
 
@@ -109,4 +113,4 @@ v0.2.0 在 Windows 上用 Chrome 158 和 Edge 159 抽测了 4K 60 帧短片，�
 
 ## 许可
 
-[MIT](LICENSE) · v0.2.0 试用版
+[MIT](LICENSE) · v1.0.0 正式版
