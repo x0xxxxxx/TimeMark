@@ -1,6 +1,6 @@
 # TimeMark · 看到哪，就标到哪
 
-**[在线试用](https://x0xxxxxx.github.io/TimeMark/) · [下载单文件版](https://github.com/x0xxxxxx/TimeMark/raw/refs/heads/main/index.html) · [English](English.md) · [反馈问题](https://github.com/x0xxxxxx/TimeMark/issues)**
+**[在线试用](https://x0xxxxxx.github.io/TimeMark/) · [下载单文件版](https://github.com/x0xxxxxx/TimeMark/releases/download/v0.1.0/TimeMark.html) · [English](English.md) · [反馈问题](https://github.com/x0xxxxxx/TimeMark/issues)**
 
 “飞鸟经过时，加一点振翅的声音。”如果画面里有好几群鸟，剪辑师怎么知道你指的是哪一处？
 
@@ -58,7 +58,7 @@
 
 ## 视频和意见存在哪里？
 
-- **视频留在你的设备上。** 页面直接读取你选择的文件，无需账号。想离线使用，下载 [index.html](https://github.com/x0xxxxxx/TimeMark/raw/refs/heads/main/index.html) 后用浏览器打开即可。这个文件包含播放器界面和示例动画。
+- **视频留在你的设备上。** 页面直接读取你选择的文件，无需账号。想离线使用，下载 [TimeMark.html](https://github.com/x0xxxxxx/TimeMark/releases/download/v0.1.0/TimeMark.html) 后用浏览器打开即可。这个文件包含播放器界面和示例动画。
 - **意见保存在当前浏览器。** 再次用同一浏览器、同一页面打开同一视频时，TimeMark 会按文件名、大小和修改时间寻找记录。换浏览器、移动离线页面、清除站点数据或使用隐私窗口，都可能导致记录无法恢复。示例模式不保存记录。
 - **需要分享时请复制或导出。** 发网页链接不会带上视频和意见。导出的文字包含文件名，分享前请留意。重要意见请及时备份。
 

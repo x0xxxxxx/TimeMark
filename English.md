@@ -1,6 +1,6 @@
 # TimeMark
 
-**[Try it online](https://x0xxxxxx.github.io/TimeMark/) · [Get the standalone HTML file](https://github.com/x0xxxxxx/TimeMark/raw/refs/heads/main/index.html) · [中文](README.md) · [Report an issue](https://github.com/x0xxxxxx/TimeMark/issues)**
+**[Try it online](https://x0xxxxxx.github.io/TimeMark/) · [Get the standalone HTML file](https://github.com/x0xxxxxx/TimeMark/releases/download/v0.1.0/TimeMark.html) · [中文](README.md) · [Report an issue](https://github.com/x0xxxxxx/TimeMark/issues)**
 
 “Add a little wing noise as the birds fly past.” Which birds? Press **M** while watching a cut and TimeMark puts the exact playback time next to your note. When you finish, copy the list into a message or send the editor a text file.
 
@@ -50,7 +50,7 @@ Review the same cut as your editor. Timestamps measure elapsed time from the sta
 
 ## Offline use and privacy
 
-Download [index.html](https://github.com/x0xxxxxx/TimeMark/raw/refs/heads/main/index.html) and open it in your browser. The app and the demo fit in a single file. No account, dependencies or build step are required.
+Download [TimeMark.html](https://github.com/x0xxxxxx/TimeMark/releases/download/v0.1.0/TimeMark.html) and open it in your browser. The app and the demo fit in a single file. No account, dependencies or build step are required.
 
 Video stays on your device. TimeMark keeps notes in local browser storage, keyed by filename, file size and modification time. Reopen the same video on the same page in the same browser to restore notes. Private browsing, clearing site data or moving the offline page may prevent recovery. Demo notes are temporary.
 
