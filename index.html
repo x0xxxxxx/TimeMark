@@ -70,9 +70,23 @@ aside{display:flex;flex-direction:column;min-width:0}h2,h3{margin:0;font-size:17
 #editor button,.exports button{padding:8px 12px;font-size:13px}.exports button:first-child{flex:1}.exports{gap:8px}
 dialog{border:1px solid #444;background:#1d1e23;color:white;padding:22px;border-radius:16px;width:min(92%,405px)}dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}dialog .between{margin-bottom:15px}dialog .keys{justify-content:space-between;border-top:1px solid #ffffff10;padding:12px 0}
 #toast{position:fixed;bottom:32px;background:#f7f3e9;color:#191919;border-radius:10px;left:50%;transform:translateX(-50%);max-width:91%;width:max-content;z-index:4;padding:11px 20px;box-shadow:0 4px 20px #0004}
-body.drag:after{content:"松开载入视频";position:fixed;inset:12px;border:2px dashed var(--accent);border-radius:18px;background:#101113ee;color:var(--accent);display:grid;place-items:center;font-size:26px;z-index:5;pointer-events:none}
+body.drag:after{content:"松开载入视频或意见文件";position:fixed;inset:12px;border:2px dashed var(--accent);border-radius:18px;background:#101113ee;color:var(--accent);display:grid;place-items:center;font-size:26px;z-index:5;pointer-events:none}
 @media(max-width:950px){#desk{grid-template-columns:1fr}#screen{height:min(52vw,55vh)}#editor{order:-1;border-top:0;border-bottom:1px solid var(--stroke)}#list{height:auto;max-height:360px;flex:auto}.empty{min-height:140px}footer{flex-wrap:wrap}.pitch{padding:40px 6%}#home canvas{object-position:68% 50%}}
 @media(max-width:620px){header{height:68px}.brand{font-size:21px}.privacy{display:none}.pitch{padding:50px 7% 35px}.pitch p{font-size:14px}.actions button{font-size:14px;padding:11px 14px}#home{align-items:flex-end;min-height:70svh}#home:after{background:linear-gradient(0deg,#0b0c18ef 3%,#100e1a9c 42%,transparent 86%)}#home canvas{object-position:74% center}footer .keys{display:none}#tip:before{content:"视频不上传 · "}footer{font-size:12px;gap:16px}#controls{padding:8px 11px 13px}#transport .mono{font-size:12px;margin:0}#mark{padding:8px}#mark kbd,#skipBack,#skipForward{display:none}.square{padding:6px}.bar{padding:9px 12px}#desk{gap:12px}#screen{height:clamp(200px,52vw,50vh)}#total{display:none}#desk.portrait #screen{height:46svh}}
+.head{padding:15px 17px}.exports{display:grid;grid-template-columns:1fr 1.16fr;gap:6px 9px;padding:13px 16px 9px}
+.exports button{padding:9px 4px;gap:6px}.exports svg{width:16px;height:16px}.exports #copy,.exports #save{color:#b8bac2;padding:5px 3px}
+.progress{padding:9px 17px;border-bottom:1px solid var(--stroke);font-size:13px;color:#b9bdc8}
+#pending{font-size:12px;border:1px solid #3e4047;padding:4px 10px;border-radius:16px}
+#pending[aria-pressed=true]{background:#ffca611a;color:var(--accent);border-color:#ffca615c}
+input[type=checkbox]{cursor:pointer;accent-color:#73d9ae;width:17px;height:17px;margin:0 6px 0 0;vertical-align:middle}
+.item.done .stamp{color:#76dcaf;background:#76dcaf12}.item.done p{color:#a7a9af}
+#dots button.done{color:#76dcaf}
+#merge strong{display:block;overflow-wrap:anywhere;margin-bottom:10px;font-size:15px}
+#merge label{display:block;margin:14px 0 18px;cursor:pointer}
+#notice{padding:10px 12px;color:#95e0bd;background:#73d9ae0d;border-radius:8px}
+#notice.warn{color:var(--accent);background:#ffca6110}
+#totals{color:#ddd;line-height:1.85}
+@media(max-width:360px){.exports{padding:10px 9px;gap:5px}.exports button{font-size:12px}.head{gap:6px;padding-inline:12px}.pitch p{font-size:13px}}
 </style>
 <body>
 <main>
@@ -81,12 +95,13 @@ body.drag:after{content:"松开载入视频";position:fixed;inset:12px;border:2p
 <div class="row"><span class="privacy muted row"><i data-i="lock"></i>本地处理，视频不上传</span><button id="helpBtn" class="outline helpBtn"><i data-i="keys"></i>快捷键</button></div>
 </header>
 <input type="file" id="file" accept="video/*,.mkv,.mov,.m4v,.webm" hidden>
+<input type="file" id="reviewFile" accept=".json,.txt,application/json,text/plain" hidden>
 <section id="home">
 <canvas id="poster" width="1600" height="900" aria-hidden="true"></canvas>
 <div class="pitch">
 <div class="tag">VIDEO REVIEW</div>
 <h1>看到哪，<br>就标到哪。</h1>
-<p>拖入本地视频，随手记下带时间的修改意见。<br>看完一键复制，发给剪辑师。</p>
+<p>拖入本地视频，随手记下带时间的修改意见。<br>导出意见文件，剪辑师点时间码就能回看。</p>
 <div class="row actions"><button class="accent" id="open"><i data-i="folder"></i>选择视频</button><button id="demo" class="glass"><i data-i="play"></i>试用示例</button></div>
 </div>
 </section>
@@ -107,13 +122,19 @@ body.drag:after{content:"松开载入视频";position:fixed;inset:12px;border:2p
 </div>
 <aside class="panel">
 <div class="row head"><h2>审片意见</h2><span id="count">0</span><small style="margin-left:auto" id="state"></small></div>
+<div class="row between progress" id="progress" hidden>
+<span id="completed" aria-live="polite"></span>
+<button id="pending" aria-pressed="false">只看待办</button></div>
 <div id="list"></div>
 <form id="editor" hidden>
 <div class="between row"><time class="now" id="stamp"></time><small id="editLabel">添加意见</small></div>
 <textarea id="note" aria-label="修改意见" placeholder="这里需要改什么？" rows="2" maxlength="5000"></textarea>
 <div class="row between"><button type="button" id="cancel" class="muted">取消</button><button class="accent" type="submit">保存 ↵</button></div>
 </form>
-<div class="row exports"><button class="outline" id="copy"><i data-i="copy"></i>复制全部</button><button id="save" class="outline"><i data-i="download"></i>导出 TXT</button></div>
+<div class="exports">
+<button id="importReview" class="outline" title="先打开同版视频，再选择意见文件"><i data-i="upload"></i>导入意见</button>
+<button id="exportReview" class="accent" title="导出给剪辑师的 .timemark.json 文件"><i data-i="download"></i>导出意见文件</button>
+<button id="copy"><i data-i="copy"></i>复制全部</button><button id="save"><i data-i="text"></i>导出 TXT</button></div>
 </aside>
 </section>
 <footer>
@@ -121,13 +142,24 @@ body.drag:after{content:"松开载入视频";position:fixed;inset:12px;border:2p
 <span id="tip">推荐 MP4（H.264 + AAC），其他格式取决于浏览器</span>
 </footer>
 </main>
+<dialog id="merge" aria-labelledby="mergeTitle">
+<div class="row between"><h3 id="mergeTitle">导入审片意见</h3><button id="dismiss" class="square" aria-label="关闭"><i data-i="x"></i></button></div>
+<small>意见对应的视频</small><strong id="sourceName" dir="auto"></strong>
+<small>当前视频</small><strong id="targetName" dir="auto"></strong>
+<p id="notice"></p><p id="totals"></p>
+<label id="syncLine"><input type="checkbox" id="sync"> 用文件中的完成状态更新相同意见</label>
+<label id="verifyLine"><input type="checkbox" id="verify"> 我已确认两份视频的时间轴一致</label>
+<div class="row" style="justify-content:flex-end"><button id="cancelMerge" class="outline">取消</button><button class="accent" id="applyMerge">确认导入</button></div>
+</dialog>
 <dialog id="help"><div class="row between"><h3>快捷键</h3><button class="square" id="close" aria-label="关闭"><i data-i="x"></i></button></div>
 <div class="keys">播放 / 暂停<kbd>Space</kbd></div><div class="keys">暂停并添加意见<kbd>M</kbd></div><div class="keys">保存并恢复原播放状态<kbd>Enter</kbd></div><div class="keys">意见换行<kbd>Shift + Enter</kbd></div><div class="keys">后退 / 前进 5 秒<span><kbd>←</kbd><kbd>→</kbd></span></div><div class="keys">取消编辑<kbd>Esc</kbd></div>
-<small>点击时间码或进度条上的标记，可以跳回相应画面。意见保存在当前浏览器中，重要记录请导出备份。</small></dialog>
+<p>审片人点「导出意见文件」，把下载的 .timemark.json 文件发给剪辑师。文件不含视频。</p><small>剪辑师先打开同版视频，再点「导入意见」。点击时间码回看，勾选已修改的意见。完成后可再次导出，发回进度。</small></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 'use strict';
 const $=s=>document.getElementById(s),icons={
+upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>',
+text:'<path d="M5 3h10l4 4v14H5zM9 11h6m-6 4h4M14 3v5h5"/>',
 lock:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
 keys:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15.5h8"/>',
 play:'<path d="M6 4q0-1 1-.5l13 8q1 .5 0 1l-13 8Q6 21 6 20Z" fill="currentColor" stroke="none"/>',
@@ -251,7 +283,7 @@ function play(){
  if(demo){origin=performance.now()-pos*1000;status(true)}
  else v.play().catch(e=>{if(e.name!=='AbortError')toast('播放失败，请换一个浏览器支持的视频')})
 }
-function toggle(){if(active)pause();else play()}
+function toggle(){if(demo?active:!v.paused)pause();else play()}
 function jump(t,fromEdit=false){
  if(!duration)return;
  if(!ed.hidden&&!fromEdit){refresh();return}
@@ -271,11 +303,15 @@ function ready(d){
 v.onloadedmetadata=()=>{
  if(demo||!url||v.currentSrc!==url)return;
  if(!Number.isFinite(v.duration)||v.duration<=0||!v.videoWidth){fail();return}
- $('desk').classList.toggle('portrait',v.videoHeight>v.videoWidth);ready(v.duration);render()
+ $('desk').classList.toggle('portrait',v.videoHeight>v.videoWidth);ready(v.duration);render();
+ if(waitingFile){const file=waitingFile;waitingFile=null;importReview(file)}
 };
 function fail(){home();toast('当前浏览器无法播放，请尝试 MP4（H.264 + AAC）')}
 v.onerror=()=>{if(!demo&&url&&v.error)fail()};
+let session=0, fingerprint=Promise.resolve(null), movie=null, pendingOnly=false, waitingFile=null;
 function reset(){
+ clearTimeout(timer);$('toast').hidden=true;session++;movie=null;fingerprint=Promise.resolve(null);pendingOnly=false;waitingFile=null;
+ if($('merge').open)$('merge').close();
  pause();ed.hidden=true;$('skipBack').disabled=$('skipForward').disabled=false;editing=null;resume=false;note.value='';
  if(url){URL.revokeObjectURL(url);url='';v.removeAttribute('src');v.load()}
  key='';demo=false;pos=0;duration=0;prevFrame=-1;rows=[];
@@ -286,9 +322,10 @@ function home(){
  if(!leave())return;
  reset();$('home').hidden=false;$('desk').hidden=true;$('tip').textContent='推荐 MP4（H.264 + AAC），其他格式取决于浏览器'
 }
-function load(file){
+function load(file,review=null){
  if(!leave())return;
- reset();demo=!file;
+ reset();demo=!file;movie=file;waitingFile=review;
+ fingerprint=file?sampleHash(file):Promise.resolve('demo-v1');
  $('home').hidden=true;$('desk').hidden=false;
  $('filename').textContent=demo?'暮色山谷 · 示例动画':file.name;
  $('filename').title=$('filename').textContent;
@@ -311,40 +348,58 @@ function persist(){
  if(!key)return;
  try{if(rows.length)localStorage.setItem(key,JSON.stringify(rows));else localStorage.removeItem(key);
  $('state').textContent='已存本机'}
- catch{$('state').textContent='请导出备份';toast('浏览器无法保存记录，请导出 TXT 备份')}
+ catch{$('state').textContent='请导出备份';toast('浏览器无法保存记录，请导出意见文件备份')}
 }
 function btn(title,html,fn,style=''){
  let b=document.createElement('button');b.type='button';b.title=title;b.setAttribute('aria-label',title);b.innerHTML=html;b.onclick=fn;b.className=style;return b
 }
 function render(focusRow){
+ if(focusRow)pendingOnly=false;
+ const finished=rows.filter(r=>r.done).length;
+ if(!rows.length)pendingOnly=false;
+ $('progress').hidden=!rows.length;
+ $('completed').textContent='已完成 '+finished+' / '+rows.length;
+ $('pending').setAttribute('aria-pressed',String(pendingOnly));
+ $('pending').textContent=pendingOnly?'查看全部':'只看待办';
+ $('exportReview').disabled=!duration||!rows.length||!ed.hidden;
+ $('importReview').disabled=!duration||!ed.hidden;
  const list=$('list'),dots=$('dots');list.replaceChildren();dots.replaceChildren();
  $('count').textContent=rows.length;$('copy').disabled=$('save').disabled=!rows.length;
  if(!rows.length)list.innerHTML='<div class="empty">'+icon('pin')+'<strong>还没有意见</strong><span>点击「标记」或按 <kbd>M</kbd> 记录意见</span></div>';
+ if(pendingOnly&&finished===rows.length)list.innerHTML='<div class="empty"><strong>全部修改已完成</strong><span>点「查看全部」可以复核</span></div>';
  for(const r of rows){
+ if(pendingOnly&&r.done)continue;
  let item=document.createElement('div'),line=document.createElement('div'),p=document.createElement('p');
  item.className='item';line.className='row';p.textContent=r.text;
  const goto=()=>{if(!ed.hidden){note.focus();toast('请先保存或取消当前意见');return}pause();jump(r.t)};
  let label=clock(r.t);
+ const tick=document.createElement('input');
+ tick.type='checkbox';tick.checked=!!r.done;tick.title=r.done?'改回待办':'标为已完成';
+ tick.setAttribute('aria-label',tick.title+' '+label);
+ tick.onchange=()=>{r.done=tick.checked;persist();render();if(!pendingOnly)list.querySelectorAll('input')[rows.indexOf(r)]?.focus({preventScroll:true})};
+ if(r.done)item.classList.add('done');
+ line.append(tick);
  line.append(btn('跳至 '+label,label,goto,'stamp'),btn('编辑',icon('pencil'),()=>edit(r)),btn('删除',icon('trash'),()=>{
  if(!ed.hidden){toast('请先保存或取消当前意见');note.focus();return}
  if(confirm('删除 '+label+' 的意见？')){rows.splice(rows.indexOf(r),1);persist();render()}
  }));
  item.append(line,p);list.append(item);
- if(duration){let dot=btn(label+' '+r.text,'',goto);dot.style.left=Math.min(100,100*r.t/duration)+'%';dots.append(dot)}
+ if(duration){let dot=btn(label+' '+r.text,'',goto);if(r.done)dot.classList.add('done');dot.style.left=Math.min(100,100*r.t/duration)+'%';dots.append(dot)}
  if(focusRow===r)requestAnimationFrame(()=>{if(item.isConnected)list.scrollTop=item.offsetTop-list.firstElementChild.offsetTop})
  }
 }
 function edit(r=null){
  if(!duration)return;
  if(!ed.hidden){toast('请先保存或取消当前意见');note.focus();return}
- resume=active;pause();editing=r||{t:current(),text:''};
+ resume=demo?active:!v.paused;pause();editing=r||{t:current(),text:''};
  if(r)jump(r.t,true);
  $('stamp').textContent=clock(editing.t);$('editLabel').textContent=r?'编辑意见':'添加意见';
- ed.hidden=false;$('mark').disabled=$('seek').disabled=$('toggle').disabled=$('skipBack').disabled=$('skipForward').disabled=true;note.value=editing.text;note.focus({preventScroll:true});ed.scrollIntoView({block:"nearest"})
+ ed.hidden=false;$('exportReview').disabled=$('importReview').disabled=true;$('mark').disabled=$('seek').disabled=$('toggle').disabled=$('skipBack').disabled=$('skipForward').disabled=true;note.value=editing.text;note.focus({preventScroll:true});ed.scrollIntoView({block:"nearest"})
 }
-function finish(){ed.hidden=true;note.value='';editing=null;$('mark').disabled=$('seek').disabled=$('toggle').disabled=$('skipBack').disabled=$('skipForward').disabled=!duration;if(resume)play();resume=false;if(matchMedia("(max-width:950px)").matches)$("screen").scrollIntoView({block:"nearest"})}
+function finish(){ed.hidden=true;$('exportReview').disabled=!rows.length;$('importReview').disabled=false;note.value='';editing=null;$('mark').disabled=$('seek').disabled=$('toggle').disabled=$('skipBack').disabled=$('skipForward').disabled=!duration;if(resume)play();resume=false;if(matchMedia("(max-width:950px)").matches)$("screen").scrollIntoView({block:"nearest"})}
 ed.onsubmit=e=>{
  e.preventDefault();if(!editing)return;
+ if(!rows.includes(editing)&&rows.length>=5000){toast('当前清单已达 5000 条上限，请先导出备份');return}
  if(!note.value.trim()){toast('写一句修改意见再保存');note.focus();return}
  editing.text=note.value.trim();if(!rows.includes(editing))rows.push(editing);
  rows.sort((a,b)=>a.t-b.t);persist();render(editing);finish()
@@ -353,7 +408,7 @@ note.onkeydown=e=>{
  if(e.isComposing||e.keyCode===229)return;
  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ed.requestSubmit()}
 };
-function report(){return $('filename').textContent+' · 审片意见\n\n'+rows.map(r=>'['+clock(r.t)+'] '+r.text).join('\n')}
+function report(){return $('filename').textContent+' · 审片意见\n\n'+rows.map(r=>'['+clock(r.t)+'] '+(r.done?'[已完成] ':'')+r.text).join('\n')}
 $('copy').onclick=async()=>{
  const value=report();
  try{await navigator.clipboard.writeText(value)}
@@ -368,6 +423,130 @@ $('save').onclick=()=>{
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',report()],{type:'text/plain;charset=utf-8'}));
  a.download=$('filename').textContent.replace(/\.[^.]+$/,'')+'-审片意见.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 };
+// Review exchange. Only small samples of the media are read to identify a cut.
+async function sampleHash(file){
+ try{
+  const n=65536, end=Math.max(0,file.size-n);
+  const samples=[0,Math.floor(end/2),end].map(p=>file.slice(p,p+n));
+  const bytes=await new Blob(samples).arrayBuffer();
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
+ }catch{return null}
+}
+const ms=t=>Math.round(t*1000);
+const merge=$('merge');
+const tooBig='意见文件过大，请分批导入（最多 5000 条、16 MB）';
+$('pending').onclick=()=>{pendingOnly=!pendingOnly;render()};
+$('exportReview').onclick=async()=>{
+ if(!duration||!rows.length||!ed.hidden)return;
+ const id=session, hash=await fingerprint;
+ if(id!==session)return;
+ const video={name:$('filename').textContent,durationMs:ms(duration),size:movie?.size??0,sample:hash};
+ const notes=rows.map(r=>({ms:ms(r.t),text:r.text,done:!!r.done}));
+ const data={format:'TimeMark',version:1,video,notes};
+ const body=new Blob([JSON.stringify(data)],{type:'application/json'});
+ if(body.size>16*1024*1024||notes.length>5000){toast('意见超出文件上限，请先导出意见文件备份');return}
+ const a=document.createElement('a');
+ a.download=video.name.replace(/\.[^.]+$/,'')+'.timemark.json';
+ a.href=URL.createObjectURL(body);a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ toast('请将 .timemark.json 文件发给对方，文件不含视频')
+};
+function parseText(raw){
+ const lines=raw.replace(/\r\n?/g,'\n').trim().split('\n');
+ const notes=[];
+ const header=lines[0].match(/^(.+) · 审片意见$/);
+ if(header)lines.shift();
+ for(const line of lines){
+  const m=line.match(/^\[(\d{2,}):([0-5]\d):([0-5]\d)\.(\d{3})\]\s*(.*)$/);
+  if(m){
+   if(notes.length>=5000)throw Error(tooBig);
+   notes.push({ms:((+m[1]*60 + +m[2])*60 + +m[3])*1000 + +m[4],
+    text:m[5].replace(/^\[已完成\] /,''),done:m[5].startsWith('[已完成] ')})
+  }else if(notes.length){
+   const last=notes[notes.length-1];last.text+='\n'+line;
+   if(last.text.length>5000)throw Error('单条意见过长，请检查 TXT 时间码')
+  }else if(line.trim())throw Error('请使用 TimeMark 导出的 TXT 或意见文件')
+ }
+ return {video:{name:header?.[1]||'TXT 意见清单'},notes,legacy:true}
+}
+function readReview(raw){
+ const data=raw.replace(/^\uFEFF/,'').trim();
+ let obj;
+ if(data.startsWith('{')){
+  try{obj=JSON.parse(data)}catch{throw Error('文件内容不完整，请重新导出')}
+  if(obj?.format!=='TimeMark'||obj.version!==1)throw Error('无法识别意见文件或版本')
+  const v=obj.video;
+  if(!v||typeof v.name!=='string'||!v.name.trim()||v.name.length>1024||
+    !Number.isSafeInteger(v.durationMs)||v.durationMs<=0||!Number.isSafeInteger(v.size)||v.size<0||
+    !(v.sample===null||v.sample==='demo-v1'||/^[a-f0-9]{64}$/.test(v.sample)))throw Error('意见文件缺少有效的视频信息')
+ }else obj=parseText(data);
+ if(!Array.isArray(obj.notes)||!obj.notes.length)throw Error('没有可导入的意见');
+ if(obj.notes.length>5000)throw Error(tooBig);
+ for(const n of obj.notes){
+  if(!n||!Number.isSafeInteger(n.ms)||n.ms<0||typeof n.text!=='string'||!n.text.trim()||n.text.length>5000||typeof n.done!=='boolean')
+   throw Error('意见或时间码无效，未导入任何内容');
+  if(n.ms>ms(duration))throw Error('有时间码超出当前片长，请换回同一版视频')
+ }
+ return obj
+}
+function updateMerge(){
+ const sync=$('sync').checked;
+ $('applyMerge').disabled=(!$('verifyLine').hidden&&!$('verify').checked)||(!merge.addCount&&!sync)
+}
+$('verify').onchange=$('sync').onchange=updateMerge;
+$('cancelMerge').onclick=$('dismiss').onclick=()=>merge.close();
+$('importReview').onclick=()=>{pause();$('reviewFile').value='';$('reviewFile').click()};
+$('reviewFile').onchange=e=>{const file=e.target.files[0];e.target.value="";if(file)importReview(file)};
+let requestId=0;
+async function importReview(file){
+ if(!duration){toast('请先打开对应的视频，再导入意见文件');return}
+ if(!ed.hidden){toast('请先保存或取消当前意见');note.focus();return}
+ if(merge.open)return;
+ if(file.size>16*1024*1024){toast(tooBig);return}
+ pause();
+ const id=session, request=++requestId;
+ try{
+  const [raw,hash]=await Promise.all([file.text(),fingerprint]);
+  if(id!==session||request!==requestId||!ed.hidden)return;
+  const {video,notes,legacy}=readReview(raw);
+  const signature=(t,text)=>JSON.stringify([t,text.trim().replace(/\r\n?/g,'\n')]);
+  const known=new Map(rows.map(r=>[signature(ms(r.t),r.text),r]));
+  const added=[],changes=[];
+  const seen=new Set();
+  for(const n of notes){
+   const sig=signature(n.ms,n.text);
+   if(seen.has(sig))continue;
+   seen.add(sig);
+   const match=known.get(sig);
+   if(!match)added.push({t:n.ms/1000,text:n.text.trim(),done:n.done});
+   else if(Boolean(match.done)!==n.done)changes.push([match,n.done])
+  }
+  if(!added.length&&!changes.length){toast('这些意见已在清单中，无需重复导入');return}
+  if(added.length+rows.length>5000){toast(tooBig);return}
+  const verified=!legacy&&hash&&hash===video.sample&&video.size===(movie?.size??0)&&Math.abs(video.durationMs-ms(duration))<100;
+  $('sourceName').textContent=video.name+(legacy?'':' · '+clock(video.durationMs/1000));
+  $('targetName').textContent=$('filename').textContent+' · '+clock(duration);
+  $('notice').textContent=verified?'视频采样和时长匹配。':legacy?'TXT 无法核对视频内容，请检查版本。':
+   !hash||!video.sample?'无法核对视频内容，请检查版本。':'视频采样、大小或时长不同，标记可能错位。';
+  $('notice').className=verified?'':'warn';
+  $('totals').textContent='新增 '+added.length+' 条，重复 '+(notes.length-added.length)+' 条。保留已有意见。'+
+   (changes.length?'其中 '+changes.length+' 条完成状态不同，默认沿用本机状态。':'');
+  $('verifyLine').hidden=!!verified;$('verify').checked=false;
+  $('syncLine').hidden=!changes.length;$('sync').checked=false;
+  merge.addCount=added.length;updateMerge();
+  $('applyMerge').onclick=()=>{
+   if(session!==id||!merge.open||$('applyMerge').disabled)return;
+   const sync=$('sync').checked;
+   if(sync)for(const [r,done] of changes)r.done=done;
+   rows.push(...added);rows.sort((a,b)=>a.t-b.t);
+   pendingOnly=false;merge.close();persist();render(added[0]);
+   if($('state').textContent!=='请导出备份')toast('新增 '+added.length+' 条意见'+(sync?'，更新 '+changes.length+' 条状态':''))
+  };
+  merge.showModal()
+ }catch(e){if(id===session&&request===requestId)toast(e.message||'导入失败，请检查意见文件')}
+}
+
 $('open').onclick=$('change').onclick=()=>{$('file').value='';$('file').click()};
 $('file').onchange=e=>{if(e.target.files.length)load(e.target.files[0])};
 $('demo').onclick=()=>load(null);$('homeBtn').onclick=home;
@@ -378,8 +557,9 @@ $('mark').onclick=()=>edit();$('cancel').onclick=finish;
 $('sound').onclick=()=>{v.muted=!v.muted;$('sound').innerHTML=icon(v.muted?'mute':'audio');$('sound').title=v.muted?'取消静音':'静音'};
 $('helpBtn').onclick=()=>{$('help').showModal()};$('close').onclick=()=>$('help').close();
 document.addEventListener('keydown',e=>{
- if(e.isComposing||e.keyCode===229||e.metaKey||e.ctrlKey||e.altKey||$('help').open||!duration)return;
+ if(e.isComposing||e.keyCode===229||e.metaKey||e.ctrlKey||e.altKey||$('help').open||$('merge').open||!duration)return;
  if(!ed.hidden){if(e.key==='Escape'){e.preventDefault();finish()}return}
+ if(e.code==='Space'&&e.target.type==='checkbox')return;
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}
  if(e.code==='KeyM'){e.preventDefault();if(!e.repeat)edit()}
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(current()+(e.key==='ArrowLeft'?-5:5))}
@@ -388,7 +568,11 @@ document.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});
 document.addEventListener('drop',e=>{
  e.preventDefault();document.body.classList.remove('drag');
- const file=e.dataTransfer.files[0];if(file)load(file)
+ if($('merge').open||$('help').open)return;
+ const files=Array.from(e.dataTransfer.files);
+ const review=files.find(f=>/\.(json|txt)$/i.test(f.name));
+ const video=files.find(f=>f!==review&&!/\.(json|txt)$/i.test(f.name));
+ if(video)load(video,review);else if(review)importReview(review)
 });
 window.addEventListener('beforeunload',e=>{if((!ed.hidden&&note.value.trim())||(rows.length&&$('state').textContent==='请导出备份')){e.preventDefault();e.returnValue=''}});
 </script>
